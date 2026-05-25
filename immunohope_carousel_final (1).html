@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ImmunoHope · Cancer Awareness Carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  background:#050505;
+  font-family:'Inter',sans-serif;
+  display:flex;flex-direction:column;align-items:center;
+  padding:30px 20px;color:white;min-height:100vh;
+}
+
+.title{font-size:14px;letter-spacing:4px;text-transform:uppercase;margin-bottom:20px;color:#666;}
+
+.carousel{
+  width:min(1080px,100vw - 40px);
+  aspect-ratio:1/1;
+  overflow:hidden;border-radius:20px;
+  box-shadow:0 50px 120px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.04);
+  position:relative;
+}
+
+.track{display:flex;transition:transform .6s cubic-bezier(.77,0,.175,1);height:100%;}
+
+/* ── SLIDE BASE ── */
+.slide{
+  width:min(1080px,100vw - 40px);height:100%;flex-shrink:0;
+  position:relative;overflow:hidden;
+  padding:80px;display:flex;flex-direction:column;justify-content:center;
+}
+
+/* 3D canvas background sits behind everything */
+.bg-canvas{position:absolute;inset:0;z-index:0;}
+
+/* grain overlay */
+.slide::before{
+  content:'';position:absolute;inset:0;z-index:1;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:.06;mix-blend-mode:overlay;pointer-events:none;
+}
+
+/* color overlay on top of canvas */
+.bg-overlay{position:absolute;inset:0;z-index:1;pointer-events:none;}
+
+.content{position:relative;z-index:3;}
+
+/* ── FOOTER ── */
+.footer{
+  position:absolute;bottom:38px;left:80px;right:80px;
+  display:flex;justify-content:space-between;align-items:center;
+  z-index:3;
+  border-top:1px solid rgba(255,255,255,.1);
+  padding-top:14px;
+}
+.footer .site{font-weight:800;letter-spacing:2px;color:#fff;font-size:16px;text-transform:uppercase;}
+.footer .slide-num{font-weight:600;color:rgba(255,255,255,.55);font-size:15px;letter-spacing:2px;}
+.footer .phone{font-weight:700;color:rgba(255,255,255,.8);letter-spacing:2px;font-size:16px;}
+
+/* ── TYPOGRAPHY ── */
+.tag{
+  display:inline-block;padding:10px 22px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;font-size:13px;letter-spacing:2.5px;
+  margin-bottom:28px;backdrop-filter:blur(12px);
+  text-transform:uppercase;width:fit-content;font-weight:500;
+}
+
+.big{
+  font-family:'Cinzel',serif;font-size:86px;line-height:1.03;
+  font-weight:900;margin-bottom:26px;letter-spacing:-1px;
+  text-shadow:0 4px 40px rgba(0,0,0,.6);
+}
+
+.sub{font-size:30px;line-height:1.55;max-width:780px;color:rgba(255,255,255,.82);}
+
+.cta{
+  margin-top:36px;display:inline-block;
+  padding:18px 34px;background:#fff;color:#000;
+  font-weight:900;border-radius:10px;font-size:19px;
+  width:max-content;letter-spacing:.5px;text-transform:uppercase;
+  box-shadow:0 10px 40px rgba(0,0,0,.5);
+}
+
+.hashtags{
+  margin-top:20px;font-size:18px;
+  color:rgba(255,160,160,.85);line-height:2;
+  letter-spacing:.4px;font-weight:500;
+}
+
+.below-line{
+  font-size:21px;color:rgba(255,255,255,.55);
+  margin-top:14px;font-style:italic;letter-spacing:.3px;
+}
+
+/* ── LIST ── */
+.list{margin-top:30px;display:flex;flex-direction:column;gap:18px;font-size:27px;line-height:1.5;}
+.list div{padding:16px 22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;}
+
+/* ── SLIDE 4 LEARN BOXES ── */
+.learn-boxes{margin-top:22px;display:flex;flex-direction:column;gap:14px;}
+.learn-box{
+  padding:18px 24px;border-radius:14px;
+  display:flex;align-items:center;gap:18px;
+  border-left-width:4px;border-left-style:solid;
+  background:rgba(0,0,0,.35);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(255,255,255,.08);
+  border-right:1px solid rgba(255,255,255,.06);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.learn-box .lb-icon{font-size:26px;flex-shrink:0;}
+.learn-box .lb-text{font-size:22px;font-weight:800;line-height:1.3;}
+.learn-box .lb-sub{font-size:14px;color:rgba(255,255,255,.5);margin-top:3px;font-weight:400;}
+
+/* ── SLIDE 5 ── */
+.emo-heading{font-family:'Cinzel',serif;font-size:52px;font-weight:900;margin-bottom:22px;line-height:1.1;}
+.emo-list{display:flex;flex-direction:column;gap:14px;margin-bottom:20px;}
+.emo-box{padding:16px 22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);border-radius:14px;font-size:24px;line-height:1.5;color:rgba(255,255,255,.85);}
+.quote-block{border-left:4px solid #c1121f;padding-left:22px;margin-top:18px;font-size:24px;color:rgba(255,255,255,.78);font-style:italic;line-height:1.7;}
+
+/* ── SLIDE 6 ── */
+.hope-main-line{font-size:32px;font-weight:900;color:#fff;line-height:1.5;margin-top:20px;padding:20px 26px;background:rgba(0,200,100,.12);border:2px solid rgba(0,230,120,.3);border-radius:14px;box-shadow:0 0 40px rgba(0,200,100,.08);}
+.hope-sub-line{font-size:26px;color:rgba(200,255,225,.72);margin-top:14px;padding:14px 20px;background:rgba(0,200,100,.06);border:1px solid rgba(0,200,100,.14);border-radius:14px;line-height:1.5;}
+.hope-below{font-size:21px;color:rgba(200,255,225,.55);margin-top:16px;font-weight:600;letter-spacing:.5px;font-style:italic;}
+
+/* ── SLIDE 7 — DEEP NAVY ── */
+.s7-bg{
+  background:
+    radial-gradient(ellipse 70% 60% at 20% 30%, rgba(20,40,120,.5) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 50% at 80% 80%, rgba(80,20,120,.3) 0%,transparent 50%),
+    linear-gradient(160deg,#020510,#05091a,#020510);
+}
+.s7-promise-cards{margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.s7-card{
+  padding:20px 22px;border-radius:16px;
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(100,140,255,.18);
+  position:relative;overflow:hidden;
+}
+.s7-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(100,140,255,.4),transparent);
+}
+.s7-card .s7-icon{font-size:28px;margin-bottom:10px;}
+.s7-card .s7-title{font-size:20px;font-weight:800;color:#fff;line-height:1.3;}
+.s7-card .s7-desc{font-size:14px;color:rgba(180,200,255,.6);margin-top:6px;line-height:1.5;}
+
+/* ── PULSE / FX ── */
+.pulse-ring{position:absolute;right:-120px;top:50%;transform:translateY(-50%);border-radius:50%;border:1.5px solid rgba(193,18,31,.18);animation:pRing 3s ease-in-out infinite;pointer-events:none;}
+.ember{position:absolute;bottom:0;left:0;right:0;height:220px;background:linear-gradient(0deg,rgba(193,18,31,.22),transparent);pointer-events:none;}
+.float-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.float-particles span{position:absolute;width:3px;height:3px;background:rgba(255,80,80,.5);border-radius:50%;animation:floatUp 4s ease-in infinite;}
+.countdown-glow{position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#c1121f,#ff4444,#c1121f,transparent);animation:scanline 2s linear infinite;}
+.share-rings{position:absolute;right:-80px;bottom:-80px;border-radius:50%;border:1px solid rgba(193,18,31,.1);animation:pRing2 2.5s ease-in-out infinite;}
+.heartbeat-icon{font-size:68px;animation:heartbeat 1.5s ease-in-out infinite;display:inline-block;margin-bottom:16px;filter:drop-shadow(0 0 22px rgba(193,18,31,.7));}
+.cta-row{display:flex;gap:16px;margin-top:28px;flex-wrap:wrap;}
+.cta-btn{padding:15px 28px;border-radius:10px;font-weight:900;font-size:17px;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;}
+.cta-primary{background:linear-gradient(135deg,#c1121f,#ff2a2a);color:#fff;animation:glowPulse 2s ease-in-out infinite;box-shadow:0 8px 30px rgba(193,18,31,.5);}
+.cta-secondary{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;background:rgba(193,18,31,.18);border:1px solid rgba(193,18,31,.35);border-radius:999px;font-size:13px;letter-spacing:1.5px;color:rgba(255,200,200,.85);text-transform:uppercase;margin-top:14px;width:fit-content;font-weight:600;}
+
+/* ── ANIMATIONS ── */
+@keyframes pRing{0%,100%{transform:translateY(-50%) scale(1);opacity:.5;}50%{transform:translateY(-50%) scale(1.05);opacity:.9;}}
+@keyframes pRing2{0%,100%{transform:scale(1);opacity:.4;}50%{transform:scale(1.04);opacity:.8;}}
+@keyframes floatUp{0%{transform:translateY(0) translateX(0);opacity:1;}100%{transform:translateY(-400px) translateX(20px);opacity:0;}}
+@keyframes scanline{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+@keyframes heartbeat{0%,100%{transform:scale(1);}14%{transform:scale(1.08);}28%{transform:scale(1);}42%{transform:scale(1.05);}}
+@keyframes glowPulse{0%,100%{box-shadow:0 0 20px rgba(193,18,31,.4);}50%{box-shadow:0 0 50px rgba(193,18,31,.8),0 0 80px rgba(255,50,50,.3);}}
+@keyframes rotate{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@keyframes dnaMove{0%{transform:translateY(0);}100%{transform:translateY(-50%);}}
+@keyframes shimmer{0%,100%{opacity:.3;}50%{opacity:.7;}}
+
+/* ── DOTS / NAV ── */
+.dots{display:flex;gap:8px;margin-top:16px;}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s ease;cursor:pointer;}
+.dot.on{background:#c1121f;width:24px;border-radius:4px;}
+.nav{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+button.btn{padding:12px 22px;border:none;border-radius:10px;cursor:pointer;font-size:16px;font-weight:700;font-family:'Inter',sans-serif;transition:all .2s;}
+button.btn:hover{transform:translateY(-2px);}
+.btn-red{background:#c1121f;color:white;}
+.btn-dark{background:#222;color:white;}
+.btn-save{background:#1a1a1a;color:white;border:1px solid #333;}
+</style>
+</head>
+<body>
+
+<div class="title">IMMUNOHOPE · CANCER AWARENESS SERIES · 9 SLIDES</div>
+
+<div class="carousel">
+<div class="track" id="track">
+
+<!-- ══════════════════════════════════════
+     SLIDE 1 — RED EXPLOSION
+══════════════════════════════════════ -->
+<div class="slide">
+  <canvas class="bg-canvas" id="c1"></canvas>
+  <div class="bg-overlay" style="background:radial-gradient(ellipse 80% 60% at 10% 10%,rgba(193,18,31,.45) 0%,transparent 55%),radial-gradient(ellipse 60% 70% at 90% 90%,rgba(255,42,42,.3) 0%,transparent 50%),linear-gradient(135deg,rgba(9,0,0,.92),rgba(26,0,0,.88),rgba(9,0,0,.92));"></div>
+  <div class="pulse-ring" style="width:700px;height:700px;"></div>
+  <div class="pulse-ring" style="width:500px;height:500px;border-color:rgba(255,42,42,.15);animation-delay:.8s;"></div>
+  <div class="pulse-ring" style="width:300px;height:300px;border-color:rgba(255,80,80,.1);animation-delay:1.6s;"></div>
+  <div class="content">
+    <div class="tag">⚠ EVERY FAMILY NEEDS TO SEE THIS</div>
+    <div class="big">Cancer.<br>Kabhi message<br>bhej kar nahi aata.</div>
+    <div class="sub">Aur jab tak samajh aata hai…<br>kayi baar der ho chuki hoti hai.</div>
+    <div class="cta">SAVE THIS POST BEFORE YOU NEED IT</div>
+    <div class="hashtags">#CancerAwareness &nbsp;#HealthIndia &nbsp;#CancerSigns &nbsp;#SaveALife &nbsp;#ImmunoHope</div>
+  </div>
+  <div class="footer">
+    <span class="site">immunohope.com</span>
+    <span class="slide-num">1 / 9</span>
+    <span class="phone">6358856651</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 2 — EMBER / STAT
+══════════════════════════════════════ -->
+<div class="slide">
+  <canvas class="bg-canvas" id="c2"></canvas>
+  <div class="bg-overlay" style="background:radial-gradient(ellipse 70% 50% at 50% 100%,rgba(180,0,0,.38) 0%,transparent 60%),radial-gradient(ellipse 40% 40% at 80% 20%,rgba(255,100,0,.12) 0%,transparent 50%),linear-gradient(180deg,rgba(5,5,5,.9),rgba(19,0,0,.88),rgba(5,5,5,.9));"></div>
+  <div class="ember"></div>
+  <div class="float-particles">
+    <span style="left:10%;animation-delay:0s;animation-duration:4.5s;bottom:0"></span>
+    <span style="left:25%;animation-delay:1.2s;animation-duration:3.8s;bottom:0"></span>
+    <span style="left:45%;animation-delay:.5s;animation-duration:5s;bottom:0"></span>
+    <span style="left:65%;animation-delay:2s;animation-duration:4.2s;bottom:0"></span>
+    <span style="left:82%;animation-delay:.8s;animation-duration:3.5s;bottom:0"></span>
+    <span style="left:55%;animation-delay:1.8s;animation-duration:4.8s;bottom:0"></span>
+  </div>
+  <div class="content">
+    <div class="tag">EMOTIONAL REALITY</div>
+    <div class="big">India mein har<br>2 minute mein…<br>ek insaan cancer<br>se mar raha hai.</div>
+    <div class="sub">Par sabse dangerous cheez cancer nahi hai.<br>Ignoring the signs is.</div>
+    <div class="below-line" style="margin-top:22px;font-size:26px;font-style:italic;color:rgba(255,200,180,.65);">"Kash mujhe pehle pata hota…"</div>
+    <div class="hashtags">#CancerReality &nbsp;#HealthAwareness &nbsp;#KnowTheSigns &nbsp;#ActNow</div>
+  </div>
+  <div class="footer">
+    <span class="site">immunohope.com</span>
+    <span class="slide-num">2 / 9</span>
+    <span class="phone">6358856651</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 3 — WHY THIS SERIES
+══════════════════════════════════════ -->
+<div class="slide">
+  <canvas class="bg-canvas" id="c3"></canvas>
+  <div class="bg-overlay" style="background:radial-gradient(ellipse 65% 80% at 0% 50%,rgba(193,18,31,.38) 0%,transparent 52%),linear-gradient(135deg,rgba(9,0,0,.9),rgba(21,0,0,.88),rgba(9,0,0,.9));"></div>
+  <div class="content">
+    <div class="tag">WHY THIS SERIES IS BROUGHT INTO EXISTENCE</div>
+    <div class="big">Yeh sirf ek<br>medical series<br>nahi hai.</div>
+    <div class="sub">Yeh un logon ke liye hai…<br>jo kisi apne ko khona nahi chahte.</div>
+    <div class="cta">MOST PEOPLE NOTICE CANCER TOO LATE</div>
+    <div class="hashtags">#WhyWeExist &nbsp;#CancerAwareness &nbsp;#SaveAFamily &nbsp;#SpreadAwareness</div>
+    <div class="below-line">Awareness Saves Lives</div>
+  </div>
+  <div class="footer">
+    <span class="site">immunohope.com</span>
+    <span class="slide-num">3 / 9</span>
+    <span class="phone">6358856651</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 4 — WHAT YOU'LL LEARN (multi-color boxes, dark teal bg)
+══════════════════════════════════════ -->
+<div class="slide">
+  <canvas class="bg-canvas" id="c4"></canvas>
+  <div class="bg-overlay" style="background:radial-gradient(ellipse 60% 60% at 90% 10%,rgba(0,180,140,.18) 0%,transparent 45%),radial-gradient(ellipse 50% 50% at 5% 90%,rgba(180,120,0,.15) 0%,transparent 45%),linear-gradient(145deg,rgba(2,12,10,.95),rgba(4,14,18,.92),rgba(2,10,8,.95));"></div>
+  <div class="content">
+    <div class="tag">WHAT YOU'LL LEARN</div>
+    <div class="big" style="font-size:68px;margin-bottom:18px;">Ye Posts Aapki<br>Zindagi Bachaa<br>Sakti Hain</div>
+    <div class="learn-boxes">
+      <!-- Red -->
+      <div class="learn-box" style="border-left-color:#e63946;">
+        <div class="lb-icon">⚠️</div>
+        <div>
+          <div class="lb-text" style="color:#ff6b7a;">7 signs jo body chupke se deti hai</div>
+          <div class="lb-sub">Body cancer aane se pehle sign deti hai — ignore mat karo</div>
+        </div>
+      </div>
+      <!-- Amber -->
+      <div class="learn-box" style="border-left-color:#f4a522;">
+        <div class="lb-icon">🍳</div>
+        <div>
+          <div class="lb-text" style="color:#f4c46a;">Kitchen ki dangerous cheezein</div>
+          <div class="lb-sub">Ghar mein chhupi cancer-causing cheezein</div>
+        </div>
+      </div>
+      <!-- Cyan -->
+      <div class="learn-box" style="border-left-color:#00c8c8;">
+        <div class="lb-icon">🧪</div>
+        <div>
+          <div class="lb-text" style="color:#6ee6e6;">Cancer test jo ghar pe kar sakte ho</div>
+          <div class="lb-sub">Simple self-checks that can save your life</div>
+        </div>
+      </div>
+      <!-- Teal/green -->
+      <div class="learn-box" style="border-left-color:#00e676;">
+        <div class="lb-icon">💊</div>
+        <div>
+          <div class="lb-text" style="color:#7fffba;">Modern Medicine</div>
+          <div class="lb-sub">Latest medicine science aur cancer care — Stage 4 ke baad bhi hope kyun hai</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <span class="site">immunohope.com</span>
+    <span class="slide-num">4 / 9</span>
+    <span class="phone">6358856651</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 5 — EMOTIONAL CONNECT
+══════════════════════════════════════ -->
+<div class="slide">
+  <canvas class="bg-canvas" id="c5"></canvas>
+  <div class="bg-overlay" style="background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(180,50,0,.3) 0%,transparent 50%),radial-gradient(ellipse 40% 60% at 10% 80%,rgba(193,18,31,.22) 0%,transparent 50%),linear-gradient(160deg,rgba(10,3,0,.93),rgba(15,0,0,.9),rgba(6,0,0,.93));"></div>
+  <div class="content">
+    <div class="tag">EMOTIONAL CONNECT</div>
+    <div class="emo-heading">Shayad Aapke<br>Ghar Mein Bhi...</div>
+    <div class="emo-list">
+      <div class="emo-box">👩‍👧 Kisi <strong>mummy ne silently pain</strong> ignore kiya hoga.</div>
+      <div class="emo-box">👨 Kisi <strong>papa ne test delay</strong> kiya hoga.</div>
+      <div class="emo-box">😔 Kisi ne sirf <strong>"thakaan"</strong> samajh ke symptom ignore kiya hoga.</div>
+    </div>
+    <div class="quote-block">
+      "Cancer sirf body ko nahi… poore ghar ko tod deta hai."<br>
+      <span style="font-size:18px;color:rgba(255,255,255,.4);font-style:normal;">Emotionally, mentally, financially, har tareeke se.</span>
+    </div>
+    <div class="cta" style="margin-top:24px;">SHARE WITH SOMEONE YOU LOVE</div>
+    <div class="hashtags">#FamilyFirst &nbsp;#EmotionalHealing &nbsp;#HealthJourney &nbsp;#RealTalk</div>
+    <div class="below-line">Awareness is not optional anymore.</div>
+  </div>
+  <div class="footer">
+    <span class="site">immunohope.com</span>
+    <span class="slide-num">5 / 9</span>
+    <span class="phone">6358856651</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 6 — MODERN MEDICINE / HOPE
+══════════════════════════════════════ -->
+<div class="slide">
+  <canvas class="bg-canvas" id="c6"></canvas>
+  <div class="bg-overlay" style="background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(0,120,70,.28) 0%,transparent 52%),radial-gradient(ellipse 40% 40% at 90% 10%,rgba(0,200,120,.1) 0%,transparent 40%),linear-gradient(135deg,rgba(2,13,7,.95),rgba(3,15,10,.92),rgba(2,13,7,.95));"></div>
+  <div class="content">
+    <div class="tag">🧬 MODERN MEDICINE</div>
+    <div class="big" style="font-size:68px;">Lekin Ek Sach<br>Aur Hai.</div>
+    <div class="tag" style="margin-bottom:16px;margin-top:-10px;background:rgba(0,200,100,.12);border-color:rgba(0,200,100,.3);color:rgba(180,255,210,.9);">Aaj cancer ka matlab "THE END" nahi hai.</div>
+    <div class="hope-main-line">🌟 <strong>Early detection + right treatment = zindagi bach sakti hai.</strong></div>
+    <div class="hope-sub-line">Immunotherapy aur modern science ne hazaaron logon ko nayi hope di hai.</div>
+    <div class="hashtags" style="color:rgba(100,255,160,.78);">#Immunotherapy &nbsp;#CancerRecovery &nbsp;#NeverLoseHope &nbsp;#ModernMedicine</div>
+    <div class="hope-below">Hope + Science Together</div>
+  </div>
+  <div class="footer">
+    <span class="site">immunohope.com</span>
+    <span class="slide-num">6 / 9</span>
+    <span class="phone">6358856651</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 7 — OUR PROMISE (deep navy/indigo)
+══════════════════════════════════════ -->
+<div class="slide s7-bg">
+  <canvas class="bg-canvas" id="c7"></canvas>
+  <div class="bg-overlay" style="background:radial-gradient(ellipse 70% 60% at 20% 30%,rgba(20,40,130,.45) 0%,transparent 55%),radial-gradient(ellipse 50% 50% at 80% 80%,rgba(80,20,130,.28) 0%,transparent 50%),linear-gradient(160deg,rgba(2,5,16,.96),rgba(5,9,26,.93),rgba(2,5,16,.96));"></div>
+  <div class="content">
+    <div class="tag" style="border-color:rgba(100,140,255,.3);background:rgba(100,140,255,.1);">OUR PROMISE</div>
+    <div class="big" style="font-size:80px;">Hum yahan darr<br>failane nahi aaye.</div>
+    <div class="sub">Hum yahan <strong style="color:#fff;">awareness</strong> failane aaye hain.<br><span style="font-size:22px;color:rgba(180,200,255,.55);">Kyunki sahi jaankari hi sabse badi dawai hai.</span></div>
+    <div class="s7-promise-cards">
+      <div class="s7-card">
+        <div class="s7-icon">🗣️</div>
+        <div class="s7-title">Simple Language</div>
+        <div class="s7-desc">Jise har koi — padhaa likhaa ya nahi — samajh sake</div>
+      </div>
+      <div class="s7-card">
+        <div class="s7-icon">🔬</div>
+        <div class="s7-title">Real Medical Awareness</div>
+        <div class="s7-desc">Doctor-verified content, no misinformation</div>
+      </div>
+      <div class="s7-card">
+        <div class="s7-icon">👨‍👩‍👧</div>
+        <div class="s7-title">Family-Focused</div>
+        <div class="s7-desc">Ghar ke har member ke liye — from parents to children</div>
+      </div>
+      <div class="s7-card" style="border-left:4px solid rgba(0,230,118,.4);border-top-color:rgba(0,230,118,.15);">
+        <div class="s7-icon">💊</div>
+        <div class="s7-title" style="color:rgba(150,255,190,.9);">Modern Medicine</div>
+        <div class="s7-desc">Latest cancer care science — hope backed by data</div>
+      </div>
+    </div>
+    <div class="below-line" style="color:rgba(180,200,255,.5);margin-top:18px;">Follow for daily cancer awareness</div>
+  </div>
+  <div class="footer" style="border-top-color:rgba(100,140,255,.15);">
+    <span class="site">immunohope.com</span>
+    <span class="slide-num">7 / 9</span>
+    <span class="phone">6358856651</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 8 — COMING NEXT
+══════════════════════════════════════ -->
+<div class="slide">
+  <canvas class="bg-canvas" id="c8"></canvas>
+  <div class="bg-overlay" style="background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(193,18,31,.32) 0%,transparent 55%),linear-gradient(135deg,rgba(8,0,0,.92),rgba(16,0,0,.9),rgba(8,0,0,.92));"></div>
+  <div class="countdown-glow"></div>
+  <div class="content">
+    <div class="tag" style="background:rgba(193,18,31,.15);border-color:rgba(193,18,31,.3);">✦ COMING NEXT — BRACE YOURSELF</div>
+    <div class="big" style="font-size:76px;">7 warning signs<br>jo cancer aane se<br>pehle body deti hai.</div>
+    <div class="sub">Ho sakta hai aap ya aapka koi apna<br>already ek sign ignore kar raha ho.</div>
+    <div class="cta">SAVE · SHARE · FOLLOW</div>
+    <div class="hashtags">#ComingNext &nbsp;#HealthSeries &nbsp;#StayAware &nbsp;#CancerSigns</div>
+    <div class="below-line">One share can save a life.</div>
+  </div>
+  <div class="footer">
+    <span class="site">immunohope.com</span>
+    <span class="slide-num">8 / 9</span>
+    <span class="phone">6358856651</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SLIDE 9 — VIRAL SAVE-WORTHY
+══════════════════════════════════════ -->
+<div class="slide">
+  <canvas class="bg-canvas" id="c9"></canvas>
+  <div class="bg-overlay" style="background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(100,0,80,.22) 0%,transparent 50%),radial-gradient(ellipse 50% 50% at 10% 10%,rgba(193,18,31,.28) 0%,transparent 45%),radial-gradient(ellipse 40% 40% at 90% 90%,rgba(255,50,50,.18) 0%,transparent 40%),linear-gradient(135deg,rgba(5,0,5,.94),rgba(13,0,13,.91),rgba(5,0,5,.94));"></div>
+  <div class="share-rings" style="width:520px;height:520px;"></div>
+  <div class="share-rings" style="width:360px;height:360px;right:-20px;bottom:-20px;animation-delay:.7s;"></div>
+  <div class="content">
+    <div class="heartbeat-icon">❤️</div>
+    <div class="tag" style="background:rgba(193,18,31,.12);border-color:rgba(193,18,31,.28);">🔥 VIRAL SAVE-WORTHY · MOVEMENT</div>
+    <div class="big" style="font-size:74px;">Save This. One Day<br>Yeh Kisi Ki Life<br>Bacha Sakta Hai.</div>
+    <div class="quote-block" style="border-color:rgba(255,100,100,.45);font-size:26px;">
+      Ye sirf content nahi hai.<br>
+      <strong style="color:#fff;">Ye awareness movement hai.</strong>
+    </div>
+    <div class="cta-row">
+      <div class="cta-btn cta-primary">❤ FOLLOW NOW</div>
+      <div class="cta-btn cta-secondary">📤 SHARE WITH FAMILY</div>
+    </div>
+    <div class="hashtags" style="color:rgba(255,155,155,.82);">#SavePost &nbsp;#ShareAwareness &nbsp;#HealthTips &nbsp;#ViralContent &nbsp;#ImmunoHope</div>
+    <div class="below-line" style="font-size:20px;color:rgba(255,200,200,.55);">Har share kisi tak awareness pahucha sakta hai.</div>
+    <div class="badge">⭐ immunohope.com · 6358856651</div>
+  </div>
+  <div class="footer">
+    <span class="site">immunohope.com</span>
+    <span class="slide-num">9 / 9</span>
+    <span class="phone">6358856651</span>
+  </div>
+</div>
+
+</div><!-- /track -->
+</div><!-- /carousel -->
+
+<div class="dots" id="dots"></div>
+<div class="nav">
+  <button class="btn btn-dark" onclick="prev()">← Previous</button>
+  <button class="btn btn-red" onclick="next()">Next →</button>
+  <button class="btn btn-save" onclick="downloadHTML()">⬇ Download HTML</button>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   CAROUSEL LOGIC
+══════════════════════════════════════════ */
+let current=0;const total=9;
+const track=document.getElementById('track');
+const slides=document.querySelectorAll('.slide');
+const dotsContainer=document.getElementById('dots');
+for(let i=0;i<total;i++){const d=document.createElement('div');d.className='dot'+(i===0?' on':'');d.onclick=()=>goTo(i);dotsContainer.appendChild(d);}
+function update(){const w=slides[0].offsetWidth;track.style.transform=`translateX(-${current*w}px)`;document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===current));}
+function next(){if(current<total-1){current++;update();}}
+function prev(){if(current>0){current--;update();}}
+function goTo(i){current=i;update();}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')next();if(e.key==='ArrowLeft')prev();});
+let startX=0;
+track.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;},{passive:true});
+track.addEventListener('touchend',e=>{const diff=startX-e.changedTouches[0].clientX;if(Math.abs(diff)>50){diff>0?next():prev();}});
+function downloadHTML(){const blob=new Blob([document.documentElement.outerHTML],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='immunohope_carousel_final.html';a.click();}
+update();
+
+/* ══════════════════════════════════════════
+   3D CINEMATIC CANVAS BACKGROUNDS
+══════════════════════════════════════════ */
+
+function resizeAll(){
+  document.querySelectorAll('.bg-canvas').forEach(c=>{
+    const s=c.parentElement;
+    c.width=s.offsetWidth;c.height=s.offsetHeight;
+  });
+}
+resizeAll();
+window.addEventListener('resize',resizeAll);
+
+/* ── SLIDE 1: Floating blood-cell spheres ── */
+(function(){
+  const cv=document.getElementById('c1'),ctx=cv.getContext('2d');
+  const cells=[];
+  function init(){
+    cells.length=0;
+    for(let i=0;i<28;i++) cells.push({
+      x:Math.random()*cv.width,y:Math.random()*cv.height,
+      r:Math.random()*50+18,
+      vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,
+      a:Math.random()*Math.PI*2,phase:Math.random()*Math.PI*2
+    });
+  }
+  function draw(t){
+    cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    cells.forEach(c=>{
+      c.x+=c.vx;c.y+=c.vy;c.a+=.003;
+      if(c.x<-c.r)c.x=cv.width+c.r;if(c.x>cv.width+c.r)c.x=-c.r;
+      if(c.y<-c.r)c.y=cv.height+c.r;if(c.y>cv.height+c.r)c.y=-c.r;
+      const pulse=1+.05*Math.sin(t*.001+c.phase);
+      const g=ctx.createRadialGradient(c.x-c.r*.3,c.y-c.r*.3,c.r*.05,c.x,c.y,c.r*pulse);
+      g.addColorStop(0,'rgba(255,80,80,.18)');
+      g.addColorStop(.5,'rgba(193,18,31,.09)');
+      g.addColorStop(1,'rgba(193,18,31,0)');
+      ctx.beginPath();ctx.arc(c.x,c.y,c.r*pulse,0,Math.PI*2);
+      ctx.fillStyle=g;ctx.fill();
+      // ring
+      ctx.beginPath();ctx.arc(c.x,c.y,c.r*pulse*.75,0,Math.PI*2);
+      ctx.strokeStyle='rgba(255,60,60,.12)';ctx.lineWidth=1.5;ctx.stroke();
+    });
+    requestAnimationFrame(draw);
+  }
+  init();requestAnimationFrame(draw);
+})();
+
+/* ── SLIDE 2: Ember / particle rain ── */
+(function(){
+  const cv=document.getElementById('c2'),ctx=cv.getContext('2d');
+  const pts=[];
+  function init(){
+    pts.length=0;
+    for(let i=0;i<60;i++) pts.push({
+      x:Math.random()*(cv.width||1080),
+      y:Math.random()*(cv.height||1080),
+      s:Math.random()*2.5+.5,
+      vy:Math.random()*.8+.3,
+      a:Math.random()
+    });
+  }
+  function draw(){
+    cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(p=>{
+      p.y-=p.vy;p.x+=Math.sin(p.y*.02)*.4;
+      if(p.y<0){p.y=cv.height;p.x=Math.random()*cv.width;}
+      ctx.beginPath();ctx.arc(p.x,p.y,p.s,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,100,50,${p.a*.35})`;ctx.fill();
+    });
+    // horizontal light bands
+    for(let i=0;i<3;i++){
+      const yy=(cv.height*.3+i*cv.height*.25+Date.now()*.015)%cv.height;
+      const g=ctx.createLinearGradient(0,yy-30,0,yy+30);
+      g.addColorStop(0,'rgba(200,30,0,0)');g.addColorStop(.5,'rgba(200,30,0,.05)');g.addColorStop(1,'rgba(200,30,0,0)');
+      ctx.fillStyle=g;ctx.fillRect(0,yy-30,cv.width,60);
+    }
+    requestAnimationFrame(draw);
+  }
+  init();requestAnimationFrame(draw);
+})();
+
+/* ── SLIDE 3: Diagonal light shafts ── */
+(function(){
+  const cv=document.getElementById('c3'),ctx=cv.getContext('2d');
+  let t=0;
+  function draw(){
+    cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    t+=.4;
+    for(let i=0;i<4;i++){
+      const x0=(i*cv.width*.28+t*.2)%cv.width;
+      const g=ctx.createLinearGradient(x0,0,x0+cv.width*.2,cv.height);
+      g.addColorStop(0,'rgba(193,18,31,0)');
+      g.addColorStop(.5,`rgba(193,18,31,${.04+.02*Math.sin(t*.015+i)})`);
+      g.addColorStop(1,'rgba(193,18,31,0)');
+      ctx.fillStyle=g;
+      ctx.beginPath();
+      ctx.moveTo(x0,0);ctx.lineTo(x0+cv.width*.22,0);
+      ctx.lineTo(x0+cv.width*.1,cv.height);ctx.lineTo(x0-cv.width*.12,cv.height);
+      ctx.closePath();ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ── SLIDE 4: DNA helix 3D ── */
+(function(){
+  const cv=document.getElementById('c4'),ctx=cv.getContext('2d');
+  let t=0;
+  function draw(){
+    cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    t+=.012;
+    const cx=cv.width*.82,amp=60,step=18,nodes=Math.ceil(cv.height/step)+2;
+    for(let s=0;s<2;s++){
+      ctx.beginPath();
+      for(let i=0;i<nodes;i++){
+        const y=i*step;
+        const x=cx+amp*Math.sin(t+i*.38+(s*Math.PI));
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle=s===0?'rgba(0,200,140,.18)':'rgba(100,180,255,.14)';
+      ctx.lineWidth=2;ctx.stroke();
+    }
+    // rungs
+    for(let i=0;i<nodes;i+=2){
+      const y=i*step;
+      const x1=cx+amp*Math.sin(t+i*.38);
+      const x2=cx+amp*Math.sin(t+i*.38+Math.PI);
+      const depth=Math.abs(Math.sin(t+i*.38));
+      ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);
+      ctx.strokeStyle=`rgba(0,220,160,${.06+depth*.1})`;ctx.lineWidth=1;ctx.stroke();
+      ctx.beginPath();ctx.arc(x1,y,3+depth*3,0,Math.PI*2);
+      ctx.fillStyle=`rgba(0,220,160,${.15+depth*.18})`;ctx.fill();
+      ctx.beginPath();ctx.arc(x2,y,3+depth*3,0,Math.PI*2);
+      ctx.fillStyle=`rgba(100,200,255,${.15+depth*.18})`;ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ── SLIDE 5: Heartbeat ECG ── */
+(function(){
+  const cv=document.getElementById('c5'),ctx=cv.getContext('2d');
+  let offset=0;
+  function ecgY(x,w){
+    const p=(x/w*3+offset)%1;
+    if(p<.35)return 0;
+    if(p<.38)return -cv.height*.06*(p-.35)/.03;
+    if(p<.40)return cv.height*.08*(p-.38)/.02;
+    if(p<.43)return -cv.height*.22*(p-.40)/.03;
+    if(p<.46)return cv.height*.1*(p-.43)/.03;
+    if(p<.50)return cv.height*.04*(p-.46)/.04;
+    if(p<.54)return -cv.height*.04*(p-.50)/.04;
+    return 0;
+  }
+  function draw(){
+    cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    offset+=.003;
+    const baseY=cv.height*.7;
+    // Faint grid lines
+    ctx.strokeStyle='rgba(193,18,31,.04)';ctx.lineWidth=1;
+    for(let y=0;y<cv.height;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(cv.width,y);ctx.stroke();}
+    for(let x=0;x<cv.width;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,cv.height);ctx.stroke();}
+    // ECG line
+    ctx.beginPath();
+    for(let x=0;x<=cv.width;x++){ctx.lineTo(x,baseY+ecgY(x,cv.width));}
+    ctx.strokeStyle='rgba(193,18,31,.3)';ctx.lineWidth=2;ctx.stroke();
+    // Glow
+    ctx.beginPath();
+    for(let x=0;x<=cv.width;x++){ctx.lineTo(x,baseY+ecgY(x,cv.width));}
+    ctx.strokeStyle='rgba(255,50,50,.1)';ctx.lineWidth=6;ctx.stroke();
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ── SLIDE 6: Orbiting molecules ── */
+(function(){
+  const cv=document.getElementById('c6'),ctx=cv.getContext('2d');
+  let t=0;
+  const orbs=[
+    {cx:.75,cy:.45,r:120,speed:.008,nodes:6,col:'rgba(0,230,118,'},
+    {cx:.8,cy:.7,r:70,speed:.014,nodes:4,col:'rgba(100,255,180,'},
+    {cx:.65,cy:.6,r:50,speed:-.018,nodes:3,col:'rgba(0,200,100,'}
+  ];
+  function draw(){
+    cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    t+=1;
+    orbs.forEach(o=>{
+      const ox=o.cx*cv.width,oy=o.cy*cv.height;
+      // orbit ring
+      ctx.beginPath();ctx.ellipse(ox,oy,o.r,o.r*.38,Math.PI*.15,0,Math.PI*2);
+      ctx.strokeStyle=o.col+'0.08)';ctx.lineWidth=1;ctx.stroke();
+      // center atom
+      const ag=ctx.createRadialGradient(ox,oy,2,ox,oy,20);
+      ag.addColorStop(0,o.col+'0.5)');ag.addColorStop(1,o.col+'0)');
+      ctx.beginPath();ctx.arc(ox,oy,18,0,Math.PI*2);ctx.fillStyle=ag;ctx.fill();
+      // electrons
+      for(let n=0;n<o.nodes;n++){
+        const angle=t*o.speed+n*(Math.PI*2/o.nodes);
+        const ex=ox+o.r*Math.cos(angle);
+        const ey=oy+o.r*.38*Math.sin(angle);
+        ctx.beginPath();ctx.arc(ex,ey,4,0,Math.PI*2);
+        ctx.fillStyle=o.col+'0.45)';ctx.fill();
+        ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ex,ey);
+        ctx.strokeStyle=o.col+'0.06)';ctx.lineWidth=1;ctx.stroke();
+      }
+    });
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* ── SLIDE 7: Star-field constellation (deep space) ── */
+(function(){
+  const cv=document.getElementById('c7'),ctx=cv.getContext('2d');
+  const stars=[];
+  function init(){
+    stars.length=0;
+    for(let i=0;i<160;i++) stars.push({
+      x:Math.random()*(cv.width||1080),y:Math.random()*(cv.height||1080),
+      r:Math.random()*1.8+.3,
+      tw:Math.random()*Math.PI*2,speed:Math.random()*.015+.005
+    });
+  }
+  function draw(t){
+    cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    // nebula pockets
+    [[.2,.3,180,'rgba(30,60,200,.06)'],[.75,.6,140,'rgba(80,20,160,.05)'],[.5,.8,100,'rgba(20,40,180,.04)']].forEach(([fx,fy,fr,fc])=>{
+      const g=ctx.createRadialGradient(fx*cv.width,fy*cv.height,0,fx*cv.width,fy*cv.height,fr);
+      g.addColorStop(0,fc);g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g;ctx.fillRect(0,0,cv.width,cv.height);
+    });
+    stars.forEach(s=>{
+      s.tw+=s.speed;
+      const a=.4+.4*Math.abs(Math.sin(s.tw));
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(180,210,255,${a})`;ctx.fill();
+    });
+    // draw a few constellation lines
+    for(let i=0;i<stars.length-1;i+=12){
+      const s1=stars[i],s2=stars[(i+7)%stars.length];
+      const d=Math.hypot(s2.x-s1.x,s2.y-s1.y);
+      if(d<180){
+        ctx.beginPath();ctx.moveTo(s1.x,s1.y);ctx.lineTo(s2.x,s2.y);
+        ctx.strokeStyle='rgba(120,160,255,.04)';ctx.lineWidth=1;ctx.stroke();
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  init();requestAnimationFrame(draw);
+})();
+
+/* ── SLIDE 8: Scanning red radar ── */
+(function(){
+  const cv=document.getElementById('c8'),ctx=cv.getContext('2d');
+  let angle=0;
+  const blips=[];
+  function init(){
+    blips.length=0;
+    for(let i=0;i<12;i++) blips.push({
+      r:Math.random()*.42*Math.min(1080,1080)+20,
+      a:Math.random()*Math.PI*2,
+      life:0,maxLife:60+Math.random()*80
+    });
+  }
+  function draw(){
+    cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    const cx=cv.width*.72,cy=cv.height*.5,maxR=cv.width*.42;
+    // rings
+    for(let i=1;i<=4;i++){
+      ctx.beginPath();ctx.arc(cx,cy,maxR*(i/4),0,Math.PI*2);
+      ctx.strokeStyle='rgba(193,18,31,.08)';ctx.lineWidth=1;ctx.stroke();
+    }
+    // crosshairs
+    ctx.strokeStyle='rgba(193,18,31,.06)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(cx-maxR,cy);ctx.lineTo(cx+maxR,cy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx,cy-maxR);ctx.lineTo(cx,cy+maxR);ctx.stroke();
+    // sweep
+    angle+=.018;
+    const sweepG=ctx.createConicalGradient?null:null;
+    for(let a=0;a<Math.PI*.5;a+=.02){
+      const aa=angle-a;
+      ctx.beginPath();ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,maxR,aa,aa+.02);ctx.closePath();
+      ctx.fillStyle=`rgba(193,18,31,${(.5-a/Math.PI*.5)*.12})`;ctx.fill();
+    }
+    // sweep leading edge
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+maxR*Math.cos(angle),cy+maxR*Math.sin(angle));
+    ctx.strokeStyle='rgba(255,60,60,.35)';ctx.lineWidth=2;ctx.stroke();
+    // blips
+    blips.forEach(b=>{
+      b.life++;
+      if(b.life>b.maxLife){b.life=0;b.r=Math.random()*maxR*.85+15;b.a=angle-Math.random()*.3;}
+      const sweepDiff=(angle-b.a)%(Math.PI*2);
+      if(sweepDiff<.3){
+        const bx=cx+b.r*Math.cos(b.a),by=cy+b.r*Math.sin(b.a);
+        const ba=(1-sweepDiff/.3)*.8;
+        ctx.beginPath();ctx.arc(bx,by,3+sweepDiff*4,0,Math.PI*2);
+        ctx.fillStyle=`rgba(255,80,80,${ba})`;ctx.fill();
+      }
+    });
+    requestAnimationFrame(draw);
+  }
+  init();requestAnimationFrame(draw);
+})();
+
+/* ── SLIDE 9: 3D particle wave / aurora ── */
+(function(){
+  const cv=document.getElementById('c9'),ctx=cv.getContext('2d');
+  let t=0;
+  const pts=[];
+  function init(){
+    pts.length=0;
+    for(let i=0;i<80;i++) pts.push({
+      x:Math.random()*(cv.width||1080),
+      y:Math.random()*(cv.height||1080),
+      vx:(Math.random()-.5)*.35,
+      vy:(Math.random()-.5)*.35,
+      r:Math.random()*3+1,
+      hue:Math.random()<.5?0:300
+    });
+  }
+  function draw(){
+    cv.width=cv.parentElement.offsetWidth;cv.height=cv.parentElement.offsetHeight;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    t+=.01;
+    // aurora bands
+    for(let i=0;i<4;i++){
+      const yc=cv.height*(.2+i*.22)+Math.sin(t+i)*cv.height*.04;
+      const g=ctx.createLinearGradient(0,yc-40,0,yc+40);
+      g.addColorStop(0,'rgba(140,0,80,0)');
+      g.addColorStop(.5,`rgba(140,0,80,${.04+.02*Math.sin(t+i)})`);
+      g.addColorStop(1,'rgba(140,0,80,0)');
+      ctx.fillStyle=g;ctx.fillRect(0,yc-40,cv.width,80);
+    }
+    // particles + connections
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>cv.width)p.vx*=-1;
+      if(p.y<0||p.y>cv.height)p.vy*=-1;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.hue===0?'rgba(193,18,31,.35)':'rgba(180,0,180,.2)';ctx.fill();
+    });
+    for(let i=0;i<pts.length;i++){
+      for(let j=i+1;j<pts.length;j++){
+        const d=Math.hypot(pts[j].x-pts[i].x,pts[j].y-pts[i].y);
+        if(d<120){
+          ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);
+          ctx.strokeStyle=`rgba(193,18,31,${(.12-d/1000)})`;ctx.lineWidth=.8;ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  init();requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
